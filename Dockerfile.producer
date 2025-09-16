@@ -1,0 +1,13 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install required packages
+RUN pip install kafka-python==2.0.2
+
+# Copy application files
+COPY producer.py /app/
+COPY logs.json /app/
+
+# Run the producer
+CMD ["python", "producer.py"]
