@@ -1,0 +1,6 @@
+apiVersion: 1
+
+folders:
+  - orgId: 1
+    title: "Ingestion Monitoring"
+    uid: "ingestion-monitoring-folder"

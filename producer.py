@@ -94,7 +94,17 @@ class LogIngestionProducer:
         """
         try:
             with open(logs_file, 'r') as f:
-                logs = json.load(f)
+                content = f.read().strip()
+
+                # Try to parse as JSON array first
+                try:
+                    logs = json.loads(content)
+                except json.JSONDecodeError:
+                    # If that fails, try parsing as newline-delimited JSON (NDJSON)
+                    logs = []
+                    for line in content.split('\n'):
+                        if line.strip():
+                            logs.append(json.loads(line.strip()))
 
             logger.info(f"Loaded {len(logs)} log events from {logs_file}")
 

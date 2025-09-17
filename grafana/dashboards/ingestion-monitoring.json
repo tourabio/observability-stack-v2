@@ -163,7 +163,7 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "short"
         },
         "overrides": []
       },
@@ -195,80 +195,12 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "(count_over_time({service=\"ingestion-microservice\", status=\"failed\"}[1h]) / (count_over_time({service=\"ingestion-microservice\"}[1h]))) * 100",
+          "expr": "count_over_time({service=\"ingestion-microservice\", status=\"failed\"}[1h])",
           "queryType": "",
           "refId": "A"
         }
       ],
-      "title": "Failure Rate",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 100
-              },
-              {
-                "color": "red",
-                "value": 200
-              }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 1
-      },
-      "id": 4,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "10.2.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "quantile_over_time(0.95, {service=\"ingestion-microservice\"} | json | duration_seconds)[1h]",
-          "queryType": "",
-          "refId": "A"
-        }
-      ],
-      "title": "P95 Duration",
+      "title": "Failed Events Count",
       "type": "stat"
     },
     {
@@ -351,7 +283,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service=\"ingestion-microservice\", status=\"failed\"} | json | line_format \"{{.source}} - {{.object}} - {{.description}}\"",
+          "expr": "{service=\"ingestion-microservice\", status=\"failed\"}",
           "queryType": "",
           "refId": "A"
         }
@@ -368,74 +300,6 @@
         }
       ],
       "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 100
-              },
-              {
-                "color": "red",
-                "value": 150
-              }
-            ]
-          },
-          "unit": "decbytes"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 5
-      },
-      "id": 6,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "10.2.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "loki"
-          },
-          "expr": "max_over_time({service=\"ingestion-microservice\"} | json | memory_used_bytes)[1h]",
-          "queryType": "",
-          "refId": "A"
-        }
-      ],
-      "title": "Max Memory Usage",
-      "type": "stat"
     },
     {
       "collapsed": false,
@@ -531,33 +395,33 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.50, {service=\"ingestion-microservice\"} | json | duration_seconds)[5m]",
+          "expr": "rate({service=\"ingestion-microservice\"}[5m])",
           "queryType": "",
           "refId": "A",
-          "legendFormat": "P50"
+          "legendFormat": "All Events"
         },
         {
           "datasource": {
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.95, {service=\"ingestion-microservice\"} | json | duration_seconds)[5m]",
+          "expr": "rate({service=\"ingestion-microservice\", status=\"success\"}[5m])",
           "queryType": "",
           "refId": "B",
-          "legendFormat": "P95"
+          "legendFormat": "Success Events"
         },
         {
           "datasource": {
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.99, {service=\"ingestion-microservice\"} | json | duration_seconds)[5m]",
+          "expr": "rate({service=\"ingestion-microservice\", status=\"failed\"}[5m])",
           "queryType": "",
           "refId": "C",
-          "legendFormat": "P99"
+          "legendFormat": "Failed Events"
         }
       ],
-      "title": "Duration Percentiles",
+      "title": "Processing Rates by Status",
       "type": "timeseries"
     },
     {
@@ -612,7 +476,7 @@
               }
             ]
           },
-          "unit": "decbytes"
+          "unit": "short"
         },
         "overrides": []
       },
@@ -641,12 +505,12 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "quantile_over_time(0.95, {service=\"ingestion-microservice\"} | json | memory_used_bytes by source)[5m]",
+          "expr": "count_over_time({service=\"ingestion-microservice\"}[5m])",
           "queryType": "",
           "refId": "A"
         }
       ],
-      "title": "Memory Usage P95 by Source",
+      "title": "Event Count Over Time",
       "type": "timeseries"
     },
     {
@@ -742,7 +606,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service=\"ingestion-microservice\"} | json",
+          "expr": "{service=\"ingestion-microservice\"}",
           "queryType": "",
           "refId": "A"
         }

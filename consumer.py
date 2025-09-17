@@ -15,7 +15,7 @@ from kafka import KafkaConsumer
 from kafka.errors import KafkaError
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 class LogIngestionConsumer:
@@ -101,6 +101,7 @@ class LogIngestionConsumer:
         """
         try:
             headers = {'Content-Type': 'application/json'}
+            logger.debug(f"Sending to Loki: {json.dumps(loki_data)[:200]}...")
             response = requests.post(
                 self.loki_url,
                 json=loki_data,
