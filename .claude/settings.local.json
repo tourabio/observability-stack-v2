@@ -6,7 +6,8 @@
       "Bash(docker-compose up:*)",
       "Bash(docker-compose:*)",
       "Bash(curl:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []
