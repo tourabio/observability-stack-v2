@@ -62,6 +62,23 @@ services:
     networks:
       - observability
 
+  # Promtail for log collection and forwarding
+  promtail:
+    image: grafana/promtail:2.9.0
+    hostname: promtail
+    container_name: promtail
+    ports:
+      - "9080:9080"
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./promtail-config.yml:/etc/promtail/config.yml:ro
+      - .:/var/log/ingestion:ro
+      - promtail-data:/promtail
+    depends_on:
+      - loki
+    networks:
+      - observability
+
   # Grafana for visualization and alerting
   grafana:
     image: grafana/grafana:10.2.0
@@ -156,6 +173,7 @@ volumes:
   zookeeper-logs:
   kafka-data:
   loki-data:
+  promtail-data:
   grafana-data:
 
 networks:

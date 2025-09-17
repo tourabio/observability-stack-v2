@@ -1,0 +1,62 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /promtail/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+    tenant_id: ""
+
+scrape_configs:
+  # Scrape the original logs.json file for demonstration
+  - job_name: ingestion-logs-file
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: ingestion-logs
+          service: ingestion-microservice-promtail
+          environment: production
+          source_type: file
+          __path__: /var/log/ingestion/logs.json
+
+    # Simplified JSON log parsing
+    pipeline_stages:
+      # Parse each line as JSON
+      - json:
+          expressions:
+            etat: Etat
+            source: Source
+            objet: Objet
+            entreprise: Entreprise
+            zone: Zone
+            description: Description
+
+      # Add basic labels
+      - labels:
+          source: source
+          company: entreprise
+          zone: zone
+          service: "ingestion-microservice-promtail"
+
+      # Convert status to standard format
+      - template:
+          source: status
+          template: '{{ if eq .etat "SUCCESS" }}success{{ else }}failed{{ end }}'
+
+      - labels:
+          status: status
+
+
+# Limits configuration
+limits_config:
+  readline_rate: 10000
+  readline_burst: 20000
+  max_streams: 0
+  max_line_size: 256000
+
+# Target configuration
+target_config:
+  sync_period: 10s
